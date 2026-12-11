@@ -17,6 +17,12 @@ to other modules and the application's own code.
   party an account acts for, its status, a reset of its credentials and its grants; roles, defined, changed and
   removed; the modules' catalogues, read. The definition is
   `api/openapi.yaml` in `archim/access-contract`.
+- The step of every deploy, `bin/console archim:access:deploy`, after the migrations: Access's own catalogue replaced,
+  then, at the installation only, the first administrator and the machine clients of its configuration registered,
+  active, with their roles everywhere. When Access refuses some of it (a role or a party not known yet), it deploys
+  the rest, names each refusal and fails, and running it again completes the installation. Once installed (Access's row of the
+  runtime's `Installations`), the configuration of accounts is not applied again. Without a first administrator
+  configured, Access is not installed.
 
 ## Configuration
 
@@ -26,6 +32,11 @@ archim_access:
         - { issuer: '%env(ACCESS_ISSUER)%', activate_on_sign_in: false }
     ports:
         ArchIM\Access\ProviderDirectory\ProviderDirectories: App\Access\Directories
+    deployment:               # what archim:access:deploy registers when it installs Access
+        administrators:       # holding the shipped administrator everywhere
+            - { issuer: '%env(ACCESS_ISSUER)%', subject: '%env(ACCESS_ADMINISTRATOR)%' }
+        # a list of { issuer, subject, roles, party }, or the environment variable holding it as JSON
+        machine_clients: '%env(json:ACCESS_MACHINE_CLIENTS)%'
 ```
 
 ```yaml

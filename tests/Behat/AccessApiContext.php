@@ -8,6 +8,7 @@ use ArchIM\Access\Account;
 use ArchIM\Access\Infrastructure\Party\KnownParties;
 use ArchIM\Access\Infrastructure\ProviderDirectory\InMemoryProviderDirectory;
 use ArchIM\Access\Infrastructure\ReadModel\AccountsProjection;
+use ArchIM\Access\Infrastructure\ReadModel\CataloguesProjection;
 use ArchIM\Access\PublishedLanguage\AccessPermissions;
 use ArchIM\Access\PublishedLanguage\AccountGateway;
 use ArchIM\Access\PublishedLanguage\AccountId;
@@ -29,6 +30,7 @@ use ArchIM\Access\PublishedLanguage\RoleName;
 use ArchIM\Access\PublishedLanguage\Subject;
 use ArchIM\AccessSymfonyBundle\App\AccessKernel;
 use ArchIM\Contract\Access\AccessContract;
+use ArchIM\RuntimeSymfonyBundle\Installation\Installations;
 use ArchIM\Testing\Token\TestIssuer;
 use Behat\Behat\Context\Context;
 use Behat\Gherkin\Node\PyStringNode;
@@ -65,6 +67,10 @@ final class AccessApiContext implements Context
 
     private ?Response $response = null;
 
+    private ?int $deployExitCode = null;
+
+    private string $deployOutput = '';
+
     public function __construct(
         private readonly KernelInterface $kernel,
         private readonly Connection $connection,
@@ -72,6 +78,7 @@ final class AccessApiContext implements Context
         private readonly PermissionCatalogueGateway $catalogues,
         private readonly RoleGateway $roles,
         private readonly InMemoryProviderDirectory $directory,
+        private readonly Installations $installations,
     ) {}
 
     /** Every scenario starts on an empty database with Access's tables and the kernel's Ecotone tables. */
@@ -216,6 +223,88 @@ final class AccessApiContext implements Context
     public function theFieldIsLong(string $field, PyStringNode $value): void
     {
         $this->theFieldIs($field, $value->getRaw());
+    }
+
+    #[When('Access is deployed')]
+    public function deployed(): void
+    {
+        $application = new Application($this->kernel);
+        $application->setAutoExit(false);
+        $output = new BufferedOutput();
+        $this->deployExitCode = $application->run(new ArrayInput(['command' => 'archim:access:deploy']), $output);
+        $this->deployOutput = $output->fetch();
+    }
+
+    /** The deploy installed Access with the accounts of the configuration. */
+    #[Then('the deploy succeeds')]
+    public function deploySucceeded(): void
+    {
+        $this->assertDeployEnded(0);
+        Assert::assertStringContainsString('Access is installed with the 3 accounts of the configuration', $this->deployOutput);
+    }
+
+    #[Then('the deploy succeeds, Access being installed already')]
+    public function deploySucceededInstalled(): void
+    {
+        $this->assertDeployEnded(0);
+        Assert::assertStringContainsString('the accounts of the configuration are left to the administrators', $this->deployOutput);
+    }
+
+    /** Every catalogue of the scenarios, as the apps sent them at an earlier deploy. */
+    #[Given('the catalogues were published at :moment')]
+    public function cataloguedAt(string $moment): void
+    {
+        $this->catalogues->replace(AccessPermissions::catalogue(new \DateTimeImmutable($moment)));
+    }
+
+    #[Then('Access\'s catalogue was published at :moment')]
+    public function accessCataloguePublishedAt(string $moment): void
+    {
+        $at = $this->connection->fetchOne('SELECT published_at FROM ' . CataloguesProjection::CATALOGUES . ' WHERE module = ?', [AccessPermissions::MODULE]);
+        Assert::assertIsString($at);
+        Assert::assertEquals(new \DateTimeImmutable($moment), new \DateTimeImmutable($at));
+    }
+
+    /** As an earlier deploy of this database left it, whatever accounts it registered then. */
+    #[Given('Access was installed before')]
+    public function installedBefore(): void
+    {
+        $this->installations->installed(AccessPermissions::MODULE, new \DateTimeImmutable('2026-11-30T10:00:00+00:00'));
+    }
+
+    /** The deploy fails, naming each refusal, one per line. */
+    #[Then('the deploy fails, refusing:')]
+    public function deployFailed(PyStringNode $refusals): void
+    {
+        $this->assertDeployEnded(1);
+        $refused = array_values(array_map(static fn(string $line): string => substr($line, \strlen('Refused: ')), array_filter(explode("\n", $this->deployOutput), static fn(string $line): bool => str_starts_with($line, 'Refused: '))));
+        Assert::assertSame(array_map($this->withAccounts(...), $refusals->getStrings()), $refused);
+    }
+
+    /** With what the command wrote, which a failed assertion of PHPUnit cannot show under Behat. */
+    private function assertDeployEnded(int $exitCode): void
+    {
+        if ($this->deployExitCode !== $exitCode) {
+            throw new \RuntimeException(\sprintf("The deploy ended with %s, not %d:\n%s", var_export($this->deployExitCode, true), $exitCode, $this->deployOutput));
+        }
+    }
+
+    /** The account of the subject, at the test issuer: its kind, status, party and the roles it holds everywhere. */
+    #[Then('the account of :subject is an active :kind holding :roles')]
+    public function accountHolding(string $subject, string $kind, string $roles): void
+    {
+        $account = $this->connection->fetchAssociative('SELECT kind, status FROM ' . AccountsProjection::ACCOUNTS . ' WHERE account_id = ?', [self::accountOf($subject)]);
+        Assert::assertSame(['kind' => $kind, 'status' => 'active'], $account);
+        Assert::assertSame(
+            $roles === 'no role' ? [] : array_map(trim(...), explode(',', $roles)),
+            $this->connection->fetchFirstColumn('SELECT role FROM ' . AccountsProjection::GRANTS . " WHERE account_id = ? AND resource_kind = '' ORDER BY role", [self::accountOf($subject)]),
+        );
+    }
+
+    #[Then('the account of :subject acts for the party :partyId')]
+    public function actsFor(string $subject, string $partyId): void
+    {
+        Assert::assertSame($partyId, $this->connection->fetchOne('SELECT party_id FROM ' . AccountsProjection::ACCOUNTS . ' WHERE account_id = ?', [self::accountOf($subject)]));
     }
 
     #[Then('the accounts Access holds are :count')]

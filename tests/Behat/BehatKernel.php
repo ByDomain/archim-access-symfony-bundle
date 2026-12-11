@@ -26,6 +26,9 @@ final class BehatKernel extends AccessKernel
     /** An issuer Access trusts, with no provider directory: its subjects are registered, not invited. */
     public const string ISSUER_WITHOUT_DIRECTORY = 'https://plain.archim.test/realms/plain';
 
+    /** The party the machine client `shop` of the deployment acts for. */
+    public const string PARTY_OF_SHOP = '7d0f4a52-2c1e-4c8b-9a6e-5b3f1d2e8c41';
+
     public function __construct(string $environment = 'test', bool $debug = false)
     {
         parent::__construct(
@@ -34,6 +37,14 @@ final class BehatKernel extends AccessKernel
                 'archim_access' => [
                     'trusted_issuers' => [['issuer' => TestIssuer::DEFAULT_ISSUER], ['issuer' => self::ISSUER_WITHOUT_DIRECTORY]],
                     'ports' => [ProviderDirectories::class => self::DIRECTORIES],
+                    // what archim:access:deploy registers, when a scenario deploys Access
+                    'deployment' => [
+                        'administrators' => [['issuer' => TestIssuer::DEFAULT_ISSUER, 'subject' => 'root']],
+                        'machine_clients' => [
+                            ['issuer' => TestIssuer::DEFAULT_ISSUER, 'subject' => 'erp', 'roles' => ['viewer']],
+                            ['issuer' => TestIssuer::DEFAULT_ISSUER, 'subject' => 'shop', 'roles' => ['viewer'], 'party' => self::PARTY_OF_SHOP],
+                        ],
+                    ],
                 ],
             ],
             [
