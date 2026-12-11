@@ -1,0 +1,67 @@
+{
+  "name": "archim/access-symfony-bundle",
+  "description": "Access in a Symfony kernel: its services and ports, the issuers it trusts, its channels, its Doctrine migrations, its HTTP API and its history to re-publish",
+  "type": "symfony-bundle",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/ByDomain/ArchIM",
+  "support": {
+    "issues": "https://github.com/ByDomain/ArchIM/issues",
+    "source": "https://github.com/ByDomain/ArchIM",
+    "docs": "https://github.com/ByDomain/ArchIM/tree/master/docs"
+  },
+  "require": {
+    "php": "^8.5",
+    "archim/access": "^0.1",
+    "archim/messaging": "^0.1",
+    "archim/runtime-symfony-bundle": "^0.1",
+    "beberlei/assert": "^3.3.2",
+    "doctrine/dbal": "^4.0",
+    "doctrine/migrations": "^3.9.5",
+    "ecotone/dbal": "^1.328.3",
+    "ecotone/ecotone": "^1.328.3",
+    "queue-interop/queue-interop": "^0.8.1",
+    "symfony/config": "^7.4 || ^8.0",
+    "symfony/dependency-injection": "^7.4 || ^8.0",
+    "symfony/http-foundation": "^7.4 || ^8.0",
+    "symfony/http-kernel": "^7.4 || ^8.0",
+    "symfony/routing": "^7.4 || ^8.0",
+    "symfony/security-core": "^7.4 || ^8.0",
+    "symfony/security-http": "^7.4 || ^8.0"
+  },
+  "require-dev": {
+    "archim/access-contract": "^0.1",
+    "archim/testing": "^0.1",
+    "behat/behat": "^3.31 || ^4.0",
+    "behat/gherkin": "^4.18",
+    "devizzent/cebe-php-openapi": "^1.1",
+    "doctrine/doctrine-bundle": "^3.1",
+    "doctrine/doctrine-migrations-bundle": "^3.7 || ^4.0",
+    "ecotone/symfony-bundle": "^1.328.3",
+    "friends-of-behat/symfony-extension": "^2.7",
+    "league/openapi-psr7-validator": "^0.24",
+    "nyholm/psr7": "^1.8",
+    "phpunit/phpunit": "^13.0",
+    "psr/clock": "^1.0",
+    "psr/container": "^2.0",
+    "symfony/clock": "^7.4 || ^8.0",
+    "symfony/console": "^7.4 || ^8.0",
+    "symfony/framework-bundle": "^7.4 || ^8.0",
+    "symfony/psr-http-message-bridge": "^7.4 || ^8.0",
+    "symfony/security-bundle": "^7.4 || ^8.0"
+  },
+  "suggest": {
+    "doctrine/doctrine-migrations-bundle": "Runs Access's migrations (doctrine:migrations:migrate)",
+    "symfony/security-bundle": "Validates the access tokens of GET /access/v1/me (the access_token authenticator with the oidc handler)",
+    "web-token/jwt-library": "Needed by the oidc token handler that validates the access tokens"
+  },
+  "autoload": {
+    "psr-4": {
+      "ArchIM\\AccessSymfonyBundle\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "ArchIM\\AccessSymfonyBundle\\": "tests/"
+    }
+  }
+}
