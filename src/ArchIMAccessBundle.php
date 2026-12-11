@@ -10,10 +10,12 @@ use ArchIM\AccessSymfonyBundle\Http\AccessRoutes;
 use ArchIM\AccessSymfonyBundle\Http\AccountChangesController;
 use ArchIM\AccessSymfonyBundle\Http\AccountsController;
 use ArchIM\AccessSymfonyBundle\Http\Callers;
+use ArchIM\AccessSymfonyBundle\Http\CataloguesController;
 use ArchIM\AccessSymfonyBundle\Http\GrantsController;
 use ArchIM\AccessSymfonyBundle\Http\InvitationsController;
 use ArchIM\AccessSymfonyBundle\Http\MeController;
 use ArchIM\AccessSymfonyBundle\Http\RegisteredAccounts;
+use ArchIM\AccessSymfonyBundle\Http\RolesController;
 use ArchIM\AccessSymfonyBundle\Security\InvalidAccessToken;
 use ArchIM\Messaging\Republication\RepublishableHistory;
 use ArchIM\RuntimeSymfonyBundle\ArchIMRuntimeBundle;
@@ -117,7 +119,7 @@ final class ArchIMAccessBundle extends AbstractBundle
         $services->set(InvalidAccessToken::class);
         $services->set(Callers::class);
         $services->set(RegisteredAccounts::class);
-        foreach ([MeController::class, AccountsController::class, InvitationsController::class, AccountChangesController::class, GrantsController::class] as $controller) {
+        foreach ([MeController::class, AccountsController::class, InvitationsController::class, AccountChangesController::class, GrantsController::class, RolesController::class, CataloguesController::class] as $controller) {
             $services->set($controller)->tag('controller.service_arguments');
         }
     }

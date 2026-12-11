@@ -5,9 +5,11 @@ declare(strict_types=1);
 use ArchIM\AccessSymfonyBundle\Http\AccessRoutes;
 use ArchIM\AccessSymfonyBundle\Http\AccountChangesController;
 use ArchIM\AccessSymfonyBundle\Http\AccountsController;
+use ArchIM\AccessSymfonyBundle\Http\CataloguesController;
 use ArchIM\AccessSymfonyBundle\Http\GrantsController;
 use ArchIM\AccessSymfonyBundle\Http\InvitationsController;
 use ArchIM\AccessSymfonyBundle\Http\MeController;
+use ArchIM\AccessSymfonyBundle\Http\RolesController;
 use ArchIM\RuntimeSymfonyBundle\Http\HttpApi;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
@@ -33,6 +35,12 @@ return static function (RoutingConfigurator $routes): void {
     $api->add('revoke', '/accounts/{accountId}/grants/{role}')->controller([GrantsController::class, 'revoke'])->methods(['DELETE']);
     $api->add('grant_on', '/accounts/{accountId}/grants/{role}/{resourceKind}/{resourceId}')->controller([GrantsController::class, 'grant'])->methods(['PUT'])->requirements(['resourceId' => '.+']);
     $api->add('revoke_on', '/accounts/{accountId}/grants/{role}/{resourceKind}/{resourceId}')->controller([GrantsController::class, 'revoke'])->methods(['DELETE'])->requirements(['resourceId' => '.+']);
+
+    $api->add('roles', '/roles')->controller([RolesController::class, 'roles'])->methods(['GET']);
+    $api->add('role', '/roles/{role}')->controller([RolesController::class, 'role'])->methods(['GET']);
+    $api->add('role_put', '/roles/{role}')->controller([RolesController::class, 'put'])->methods(['PUT']);
+    $api->add('role_remove', '/roles/{role}')->controller([RolesController::class, 'remove'])->methods(['DELETE']);
+    $api->add('catalogues', '/catalogues')->controller([CataloguesController::class, 'catalogues'])->methods(['GET']);
 
     $api->add('invitations', '/invitations')->controller([InvitationsController::class, 'invite'])->methods(['POST']);
 };

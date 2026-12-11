@@ -236,6 +236,23 @@ final class AccessApiContext implements Context
         );
     }
 
+    #[Then('the catalogues answered are of :modules')]
+    public function theCataloguesAre(string $modules): void
+    {
+        $catalogues = $this->body()['catalogues'] ?? null;
+        Assert::assertIsArray($catalogues);
+        Assert::assertSame(array_map(trim(...), explode(',', $modules)), array_map(static fn(mixed $catalogue): mixed => \is_array($catalogue) ? $catalogue['module'] ?? null : null, $catalogues));
+    }
+
+    /** The member of a list answered whose `module` is the one named, compared whole. */
+    #[Then('the response field :field holds, for :module:')]
+    public function theListHolds(string $field, string $module, PyStringNode $expected): void
+    {
+        $list = $this->body()[$field] ?? null;
+        Assert::assertIsArray($list);
+        Assert::assertEquals(self::json($expected->getRaw()), array_find($list, static fn(mixed $member): bool => \is_array($member) && ($member['module'] ?? null) === $module));
+    }
+
     #[Then('the invitations sent are to :emails')]
     public function theInvitationsAre(string $emails): void
     {

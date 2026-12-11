@@ -29,6 +29,11 @@ final class EveryPartyKnown implements AccessReferences
         return false;
     }
 
+    public function holdsEverywhere(AccountId $account, array $permissions): bool
+    {
+        return false;
+    }
+
     public function isRoleGranted(RoleName $role): bool
     {
         return false;

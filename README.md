@@ -14,7 +14,8 @@ to other modules and the application's own code.
   later, and its Doctrine migrations.
 - Its HTTP API, `/access/v1`: `GET /access/v1/me`, the caller's account, registered at its first sign-in; and the
   administration of accounts: reading and registering them, invitations through the issuer's provider directory, the
-  party an account acts for, its status, a reset of its credentials and its grants. The definition is
+  party an account acts for, its status, a reset of its credentials and its grants; roles, defined, changed and
+  removed; the modules' catalogues, read. The definition is
   `api/openapi.yaml` in `archim/access-contract`.
 
 ## Configuration
