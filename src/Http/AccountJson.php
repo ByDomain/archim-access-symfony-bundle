@@ -61,19 +61,4 @@ final class AccountJson
 
         return $partyId === null ? null : self::partyId($partyId, $field);
     }
-
-    /** The query of a request, each parameter given once, read as the fields of a body. */
-    public static function query(Request $request): JsonBody
-    {
-        foreach ($request->query->all() as $parameter => $value) {
-            if (!\is_string($value)) {
-                throw new MalformedRequest(\sprintf('%s must be a single value', $parameter));
-            }
-        }
-
-        /** @var array<string, string> $parameters */
-        $parameters = $request->query->all();
-
-        return JsonBody::fromFields($parameters);
-    }
 }

@@ -45,7 +45,7 @@ final readonly class AccountsController
     public function accounts(Request $request, #[CurrentUser] ?UserInterface $caller): JsonResponse
     {
         $this->callers->authorised($caller, AccessPermissions::MANAGE_ACCOUNTS, AccessPermissions::GRANT);
-        $query = AccountJson::query($request);
+        $query = JsonBody::ofQuery($request);
         $status = $query->optionalString('status');
 
         return new JsonResponse(AccountJson::accounts($this->queries->accounts(new FindAccounts(
