@@ -76,6 +76,7 @@ Feature: Roles, defined by an administrator from the modules' catalogues
       | auditor | {"permissions": ["not a name"]}     | 422    | invalid-value     |
       | Auditor | {"permissions": ["catalog.view"]}   | 422    | invalid-value     |
       | auditor | {}                                  | 400    | malformed-request |
+      | auditor | {"permissions": null}               | 400    | malformed-request |
       | auditor | {"permissions": "catalog.view"}     | 400    | malformed-request |
 
   Scenario Outline: A role that is not defined is not found
