@@ -31,6 +31,7 @@ use ArchIM\Access\PublishedLanguage\Subject;
 use ArchIM\AccessSymfonyBundle\App\AccessKernel;
 use ArchIM\Contract\Access\AccessContract;
 use ArchIM\RuntimeSymfonyBundle\Installation\Installations;
+use ArchIM\Testing\Behat\Assert;
 use ArchIM\Testing\Token\TestIssuer;
 use Behat\Behat\Context\Context;
 use Behat\Gherkin\Node\PyStringNode;
@@ -45,7 +46,6 @@ use League\OpenAPIValidation\PSR7\OperationAddress;
 use League\OpenAPIValidation\PSR7\PathFinder;
 use League\OpenAPIValidation\PSR7\ValidatorBuilder;
 use Nyholm\Psr7\Factory\Psr17Factory;
-use PHPUnit\Framework\Assert;
 use Symfony\Bridge\PsrHttpMessage\Factory\PsrHttpFactory;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Input\ArrayInput;
@@ -281,12 +281,10 @@ final class AccessApiContext implements Context
         Assert::assertSame(array_map($this->withAccounts(...), $refusals->getStrings()), $refused);
     }
 
-    /** With what the command wrote, which a failed assertion of PHPUnit cannot show under Behat. */
+    /** With what the command wrote. */
     private function assertDeployEnded(int $exitCode): void
     {
-        if ($this->deployExitCode !== $exitCode) {
-            throw new \RuntimeException(\sprintf("The deploy ended with %s, not %d:\n%s", var_export($this->deployExitCode, true), $exitCode, $this->deployOutput));
-        }
+        Assert::assertSame($exitCode, $this->deployExitCode, $this->deployOutput);
     }
 
     /** The account of the subject, at the test issuer: its kind, status, party and the roles it holds everywhere. */
